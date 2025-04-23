@@ -27,7 +27,6 @@ public class OAuthService implements OAuth2UserService<OAuth2UserRequest, OAuth2
 
 		String registrationId = userRequest.getClientRegistration().getRegistrationId();
 		Map<String, Object> attributes = oAuth2User.getAttributes();
-		System.out.println(registrationId);
 
 		if ("kakao".equals(registrationId)) {
 			Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
