@@ -5,6 +5,11 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 application.yml
+.idea/
+*.iml
+app/
+.gradle/
+.env
 
 ### STS ###
 .apt_generated
