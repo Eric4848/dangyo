@@ -2,12 +2,16 @@ package com.ssafy.dangyo.bff.domain.meal.controller;
 
 import com.ssafy.dangyo.bff.domain.meal.dto.*;
 import com.ssafy.dangyo.bff.domain.meal.service.MealService;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,10 +25,14 @@ public class MealController {
     private final MealService mealService;
 
     // 이미지 기반 음식명 추출
-    @Operation(summary = "이미지 기반 식단 분석 (음식명 추출)")
-    @PostMapping("/image")
-    public ResponseEntity<List<String>> analyzeImage(@RequestBody ImageAnalyzeRequest request) {
-        List<String> foodNames = mealService.analyzeImage(request.getBase64Images());
+    @PostMapping(value = "/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "이미지 기반 음식명 분석 (MultiPart)", description = "여러 장의 이미지를 받아 GPT로 음식명을 분석합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "이미지 분석 성공"),
+            @ApiResponse(responseCode = "400", description = "이미지 분석 요청 오류"),
+    })
+    public ResponseEntity<String> analyzeImage(@RequestPart MultipartFile[] images) {
+        String foodNames = mealService.analyzeImage(images);
         return ResponseEntity.ok(foodNames);
     }
 
