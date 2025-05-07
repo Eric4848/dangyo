@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bff
+
+services:
+  user: http://localhost:8081
+  glucose: http://localhost:8082
+  food: http://localhost:8083
+  meal: http://localhost:8084
+  nutrition: http://localhost:8085
+  gpt: http://localhost:8086
+  report: http://localhost:8087
+  challenge: http://localhost:8088
+
+
+jwt:
+  secret: dangyo-secret-key-which-is-long-and-secure
+
+external:
+  gpt:
+    api-key: ${GPT_API_KEY}
+  nutrition:
+    api-key: ${NUTRITION_API_KEY}
+
