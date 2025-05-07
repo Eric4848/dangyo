@@ -3,7 +3,11 @@ package com.ssafy.dangyo.bff.domain.meal.service;
 import com.ssafy.dangyo.bff.domain.meal.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.*;
@@ -16,19 +20,30 @@ public class MealService {
     private final WebClient foodWebClient;
 
     // [1] 이미지 기반 음식명 추출
-    public List<String> analyzeImage(List<String> base64Images) {
-        for (String base64 : base64Images) {
+    public String analyzeImage(MultipartFile[] images) {
+        for (MultipartFile image : images) {
             try {
-                return gptWebClient.post()
+                MultipartBodyBuilder builder = new MultipartBodyBuilder();
+                builder.part("images", image.getResource());
+
+                String result = gptWebClient.post()
                         .uri("/api/v1/gpt/analyze-image")
-                        .bodyValue(Map.of("image", base64))
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(BodyInserters.fromMultipartData(builder.build()))
                         .retrieve()
-                        .bodyToMono(new ParameterizedTypeReference<List<String>>() {})
+                        .bodyToMono(String.class)  // ★★★ 반드시 String.class ★★★
                         .block();
-            } catch (Exception ignored) {}
+
+                if (result != null && !result.isBlank()) return result;
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
-        return Collections.emptyList();
+        return ""; // 실패 시 빈 문자열
     }
+
+
 
     // [2] 이미지 기반 식단 등록
     public MealRegisterResponse registerImage(ImageRegisterRequest request) {
