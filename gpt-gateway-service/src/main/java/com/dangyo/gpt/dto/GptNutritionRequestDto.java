@@ -29,7 +29,7 @@ public class GptNutritionRequestDto {
                 new Message("user",
                         "You must analyze all of the following Korean food items based on FatSecret data. " +
                                 "For each item, return exactly the following six nutritional values as numeric values: " +
-                                "Calories (kcal), Carbohydrates (g), Net Carbohydrates (g), Dietary Fiber (g), Protein (g), Fat (g). " +
+                                "Calories (kcal), Carbohydrates (g), Net Carbohydrates (g), Dietary Fiber (g), Sugar (g), Protein (g), Fat (g). " +
                                 "Respond only in Korean using strict JSON format with the original Korean food names as keys. " +
                                 "Do not omit any field or food. Include all items. Output must contain all six values per item. " +
                                 joinedFoods
