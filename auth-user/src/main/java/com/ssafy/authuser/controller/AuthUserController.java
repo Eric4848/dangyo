@@ -1,0 +1,26 @@
+package com.ssafy.authuser.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ssafy.authuser.dto.SocialSignupDto;
+import com.ssafy.authuser.security.AuthService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/authuser")
+@RequiredArgsConstructor
+public class AuthUserController {
+	private final AuthService authService;
+
+	@PostMapping
+	public ResponseEntity<SocialSignupDto.Response> Signup(@RequestHeader("userId") int userId, @RequestBody SocialSignupDto.Request requestDto) {
+		SocialSignupDto.Response result = authService.signup(userId, requestDto);
+		return ResponseEntity.ok(result);
+	}
+}

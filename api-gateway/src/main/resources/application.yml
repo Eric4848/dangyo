@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoint:
+    gateway:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+spring:
+  application:
+    name: api-gateWay
+  cloud:
+    gateway:
+      routes:
+      - id: oauth2-flow
+        uri: http://localhost:8001
+        predicates:
+          - Path=/oauth2/**,/login/oauth2/**,/api/v1/oauth2/code/kakao
+
+      - id: auth-user
+        uri: http://localhost:8001
+        predicates:
+          - Path=/api/v1/authuser/**,/api/v1/authuser
+
+      - id: test
+        uri: http://localhost:9999
+        predicates:
+        - Path=/test/**,/test
+
+jwt:
+  secret: FxzGmspcXyFo3KQBkJcT__cRdKOm4SR-zlW7RFAprBo=
+
+urlprefix: http://localhost
