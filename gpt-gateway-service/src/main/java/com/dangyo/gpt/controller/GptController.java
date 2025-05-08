@@ -32,7 +32,7 @@ public class GptController {
 
                 String result = gptService.analyzeImage(base64);
                 if (result != null && !result.isBlank()) {
-                    return result; // ★★★ 그대로 String 반환 ★★★
+                    return result;
                 }
 
             } catch (Exception e) {

@@ -17,7 +17,8 @@ import java.util.*;
 public class MealService {
 
     private final WebClient gptWebClient;
-    private final WebClient foodWebClient;
+    private final WebClient foodWebClient; //food DB에 음식 정보 저장하는 요청을 보낼 WebClient
+    private final WebClient mealWebClient; //meal DB에 저장하는 요청을 보낼 WebClient
 
     // [1] 이미지 기반 음식명 추출
     public String analyzeImage(MultipartFile[] images) {
@@ -31,7 +32,7 @@ public class MealService {
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(BodyInserters.fromMultipartData(builder.build()))
                         .retrieve()
-                        .bodyToMono(String.class)  // ★★★ 반드시 String.class ★★★
+                        .bodyToMono(String.class)
                         .block();
 
                 if (result != null && !result.isBlank()) return result;
@@ -45,8 +46,11 @@ public class MealService {
 
 
 
+
+
     // [2] 이미지 기반 식단 등록
     public MealRegisterResponse registerImage(ImageRegisterRequest request) {
+        // [1] gpt-service에 영양 분석 요청
         List<Map<String, Object>> nutritionList = gptWebClient.post()
                 .uri("/api/v1/gpt/analyze-nutrition")
                 .bodyValue(request.getFoods())
@@ -54,8 +58,35 @@ public class MealService {
                 .bodyToMono(new ParameterizedTypeReference<List<Map<String, Object>>>() {})
                 .block();
 
-        return toResponse(request.getMealTime(), request.getMealIndex(), request.getMemo(), nutritionList);
+        // [2] 응답 구조
+        MealRegisterResponse response = toResponse(
+                request.getMealTime(),
+                request.getMealIndex(),
+                request.getMemo(),
+                nutritionList
+        );
+
+        // [3] meal-service로 등록 요청 전송
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("userId", 1); // ★ JWT 토큰 기반 처리 예정
+        payload.put("mealTime", request.getMealTime());
+        payload.put("mealIndex", request.getMealIndex());
+        payload.put("memo", request.getMemo());
+        payload.put("foods", response.getFoods());
+        payload.put("base64Images", request.getBase64Images());
+
+        mealWebClient.post()
+                .uri("/meals/register")
+                .bodyValue(payload)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnNext(res -> System.out.println("meal 응답 = " + res))
+                .doOnError(err -> System.err.println("meal 에러 = " + err.getMessage()))
+                .block();
+
+        return response;
     }
+
 
     // [3] 수기 입력 기반 등록
     public MealRegisterResponse registerManual(ManualRegisterRequest request) {
