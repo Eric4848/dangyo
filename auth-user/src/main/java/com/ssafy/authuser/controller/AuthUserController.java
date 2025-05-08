@@ -2,6 +2,7 @@ package com.ssafy.authuser.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -31,6 +32,12 @@ public class AuthUserController {
 	@GetMapping("/info")
  	public ResponseEntity<InfoDto.Response> findUserInfo(@RequestHeader("userId") int userId) {
 		InfoDto.Response result = userService.findByUserId(userId);
+		return ResponseEntity.ok(result);
+	}
+
+	@PatchMapping("/info")
+	public ResponseEntity<InfoDto.Response> updateUserInfo(@RequestHeader("userId") int userId, @RequestBody InfoDto.Request requestDto) {
+		InfoDto.Response result = userService.updateUserInfo(userId, requestDto);
 		return ResponseEntity.ok(result);
 	}
 }

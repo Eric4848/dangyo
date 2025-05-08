@@ -31,4 +31,45 @@ public class UserServiceImpl implements UserService {
 
 		return result;
 	}
+
+	@Override
+	public InfoDto.Response updateUserInfo(int userId, InfoDto.Request requestDto) {
+		User user = userRepository.findById(userId).orElse(null);
+		if (user == null) {
+			return null;
+		}
+
+		String updatedNickname = user.getNickname();
+		float updatedHeight = user.getHeight();
+		float updatedWeight = user.getWeight();
+
+		if (requestDto.nickname() != null) {
+			updatedNickname = requestDto.nickname();
+		}
+
+		if (requestDto.height() != 0) {
+			updatedHeight = requestDto.height();
+		}
+
+		if (requestDto.weight() != 0) {
+			updatedWeight = requestDto.weight();
+		}
+
+		User updatedUser = user.toBuilder()
+			.nickname(updatedNickname)
+			.height(updatedHeight)
+			.weight(updatedWeight)
+			.build();
+		userRepository.save(updatedUser);
+
+		InfoDto.Response result = InfoDto.Response.builder()
+			.name(updatedUser.getName())
+			.nickname(updatedUser.getNickname())
+			.gender(updatedUser.getGender())
+			.birthdate(updatedUser.getBirthdate())
+			.height(updatedUser.getHeight())
+			.weight(updatedUser.getWeight())
+			.build();
+		return result;
+	}
 }
