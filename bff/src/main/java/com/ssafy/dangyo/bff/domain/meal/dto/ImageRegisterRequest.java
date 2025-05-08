@@ -14,6 +14,7 @@ public class ImageRegisterRequest {
 
 
     private List<FoodAmountDto> foods;
+    private List<String> base64Images; // 원본 인코딩된 base64 이미지
 
     @Data
     public static class FoodAmountDto {
