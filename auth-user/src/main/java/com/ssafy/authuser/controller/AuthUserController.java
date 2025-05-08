@@ -29,7 +29,7 @@ public class AuthUserController {
 	}
 
 	@GetMapping("/info")
- 	public ResponseEntity<?> findUserInfo(@RequestHeader("userId") int userId) {
+ 	public ResponseEntity<InfoDto.Response> findUserInfo(@RequestHeader("userId") int userId) {
 		InfoDto.Response result = userService.findByUserId(userId);
 		return ResponseEntity.ok(result);
 	}
