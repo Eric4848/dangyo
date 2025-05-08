@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthUserController {
 	private final AuthService authService;
 
-	@PostMapping
+	@PostMapping("/signup")
 	public ResponseEntity<SocialSignupDto.Response> Signup(@RequestHeader("userId") int userId, @RequestBody SocialSignupDto.Request requestDto) {
 		SocialSignupDto.Response result = authService.signup(userId, requestDto);
 		return ResponseEntity.ok(result);
