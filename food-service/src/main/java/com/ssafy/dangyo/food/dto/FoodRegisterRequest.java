@@ -1,19 +1,16 @@
 package com.ssafy.dangyo.food.dto;
 
-import lombok.*;
+import lombok.Data;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class FoodRequestDto {
+@Data
+public class FoodRegisterRequest {
     private String foodName;
+    private Float amount;
+    private Float calories;
     private Float carbs;
     private Float netCarbs;
     private Float dietaryFiber;
+    private Float sugar;
     private Float protein;
     private Float fat;
-    private Float calories;
-    private Float amount;
 }
