@@ -28,6 +28,9 @@ public class Food {
     @Column(name = "dietary_fiber")
     private Float dietaryFiber;
 
+    @Column(name = "sugar")
+    private Float sugar;
+
     @Column(name = "protein")
     private Float protein;
 

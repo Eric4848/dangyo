@@ -13,6 +13,7 @@ public class FoodResponseDto {
     private Float carbs;
     private Float netCarbs;
     private Float dietaryFiber;
+    private Float sugar;
     private Float protein;
     private Float fat;
     private Float calories;
