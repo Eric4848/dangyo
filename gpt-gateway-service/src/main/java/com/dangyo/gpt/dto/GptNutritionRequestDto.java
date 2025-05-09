@@ -27,12 +27,17 @@ public class GptNutritionRequestDto {
         this.messages = List.of(
                 new Message("system", "You are a nutrition analysis assistant."),
                 new Message("user",
-                        "You must analyze all of the following Korean food items based on FatSecret data. " +
-                                "For each item, return exactly the following seven nutritional values as numeric values: " +
-                                "Calories (kcal), Carbohydrates (g), Net Carbohydrates (g), Dietary Fiber (g), Sugar(g), Protein (g), Fat (g). " +
-                                "Respond only in Korean using strict JSON format with the original Korean food names as keys. " +
-                                "Do not omit any field or food. Include all items. Output must contain all six values per item. " +
-                                joinedFoods
+                        """
+                        Please analyze the following Korean food items based on the FatSecret database.
+                        For each food, return exactly the following 7 nutritional values as numeric values:
+                        calories (kcal), carbs (g), netCarbs (g), dietaryFiber (g), sugar (g), protein (g), and fat (g).
+                        Use a **strict JSON format** with the original Korean food names as the top-level keys.
+                        Do not include any text, explanation, markdown, or code block.
+                        The output must contain all values for every food item listed.
+                        Return a JSON object where each key is the **original food name only** (e.g., "삼겹살") without grams.
+                        The amount (e.g., 150) must be included as a field in the value, not the key, without 'g'.
+                        Food items:
+                        """ + "\n" + joinedFoods
                 )
         );
     }

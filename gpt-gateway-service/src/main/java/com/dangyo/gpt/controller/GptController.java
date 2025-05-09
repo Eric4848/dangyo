@@ -1,17 +1,19 @@
 package com.dangyo.gpt.controller;
 
+import com.dangyo.gpt.dto.GptNutritionRequestDto;
+import com.dangyo.gpt.dto.GptResponseDto;
 import com.dangyo.gpt.service.GptService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Tag(name = "GPT 이미지 인식 API")
@@ -42,14 +44,23 @@ public class GptController {
         return "";
     }
 
-    @PostMapping("/analyze-nutrition")
-    public String analyzeNutrition(@RequestBody List<Map<String, Object>> foods) {
-        List<String> foodDescriptions = foods.stream()
-                .map(f -> f.get("name") + " " + f.get("amount") + "g")
-                .map(Object::toString)
-                .collect(Collectors.toList());
+    @Operation(summary = "음식 영양성분 분석", description = "음식목록(이름과 양)을 받아 GPT-4o가 영양성분 정보를 분석하여 JSON Map으로 반환합니다.")
+    @PostMapping(value = "/analyze-nutrition", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Map<String, Object>>> analyzeNutrition(
+            @RequestBody List<Map<String, Object>> foods
+    ) {
+        String prompt = foods.stream()
+                .map(f -> "- " + f.get("name") + " " + f.get("amount") + "g")
+                .collect(Collectors.joining("\n"));
 
-        return gptService.analyzeNutrition(foodDescriptions);
+        Map<String, Map<String, Object>> resultMap = gptService.analyzeNutrition(new GptNutritionRequestDto(prompt));
+        return ResponseEntity.ok(resultMap);
     }
-
 }
+
+
+
+
+
+
+
