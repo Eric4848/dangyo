@@ -1,4 +1,4 @@
-package com.ssafy.dangyo.bff.interceptor;
+package com.ssafy.dangyo.bff.global.interceptor;
 
 import com.ssafy.dangyo.bff.global.util.JwtUtil;
 import io.jsonwebtoken.Claims;

@@ -1,8 +1,10 @@
 package com.ssafy.dangyo.bff.domain.meal.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.dangyo.bff.domain.food.dto.FoodRegisterRequest;
 import com.ssafy.dangyo.bff.domain.meal.dto.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
@@ -17,8 +19,8 @@ import java.util.*;
 public class MealService {
 
     private final WebClient gptWebClient;
-    private final WebClient foodWebClient; //food DB에 음식 정보 저장하는 요청을 보낼 WebClient
-    private final WebClient mealWebClient; //meal DB에 저장하는 요청을 보낼 WebClient
+    private final WebClient foodWebClient;
+    private final WebClient mealWebClient;
 
     // [1] 이미지 기반 음식명 추출
     public String analyzeImage(MultipartFile[] images) {
@@ -41,34 +43,36 @@ public class MealService {
                 e.printStackTrace();
             }
         }
-        return ""; // 실패 시 빈 문자열
+        return "";
     }
-
-
-
-
 
     // [2] 이미지 기반 식단 등록
     public MealRegisterResponse registerImage(ImageRegisterRequest request) {
-        // [1] gpt-service에 영양 분석 요청
-        List<Map<String, Object>> nutritionList = gptWebClient.post()
+        String responseText = gptWebClient.post()
                 .uri("/api/v1/gpt/analyze-nutrition")
+                .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(request.getFoods())
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<Map<String, Object>>>() {})
+                .bodyToMono(String.class)
                 .block();
 
-        // [2] 응답 구조
+        Map<String, Map<String, Object>> nutritionMap;
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            nutritionMap = mapper.readValue(responseText, new TypeReference<>() {}); // ✅ JSON Map 구조로 파싱
+        } catch (Exception e) {
+            throw new RuntimeException("GPT 응답 파싱 실패", e);
+        }
+
         MealRegisterResponse response = toResponse(
                 request.getMealTime(),
                 request.getMealIndex(),
                 request.getMemo(),
-                nutritionList
+                nutritionMap
         );
 
-        // [3] meal-service로 등록 요청 전송
         Map<String, Object> payload = new HashMap<>();
-        payload.put("userId", 1); // ★ JWT 토큰 기반 처리 예정
+        payload.put("userId", 1);
         payload.put("mealTime", request.getMealTime());
         payload.put("mealIndex", request.getMealIndex());
         payload.put("memo", request.getMemo());
@@ -76,50 +80,92 @@ public class MealService {
         payload.put("base64Images", request.getBase64Images());
 
         mealWebClient.post()
-                .uri("/meals/register")
+                .uri("/api/v1/meals/register")
                 .bodyValue(payload)
                 .retrieve()
                 .bodyToMono(Void.class)
-                .doOnNext(res -> System.out.println("meal 응답 = " + res))
-                .doOnError(err -> System.err.println("meal 에러 = " + err.getMessage()))
                 .block();
+
+        sendFoodsToFoodService(response.getFoods());
 
         return response;
     }
 
-
-    // [3] 수기 입력 기반 등록
     public MealRegisterResponse registerManual(ManualRegisterRequest request) {
-        List<Map<String, Object>> nutritionList = gptWebClient.post()
+        String responseText = gptWebClient.post()
                 .uri("/api/v1/gpt/analyze-nutrition")
+                .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(request.getFoods())
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<Map<String, Object>>>() {})
+                .bodyToMono(String.class)
                 .block();
 
-        return toResponse(request.getMealTime(), request.getMealIndex(), request.getMemo(), nutritionList);
+        Map<String, Map<String, Object>> nutritionMap;
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            nutritionMap = mapper.readValue(responseText, new TypeReference<>() {}); // ✅ Map 구조로 파싱
+        } catch (Exception e) {
+            throw new RuntimeException("GPT 응답 파싱 실패", e);
+        }
+
+        MealRegisterResponse response = toResponse(
+                request.getMealTime(),
+                request.getMealIndex(),
+                request.getMemo(),
+                nutritionMap
+        );
+
+        sendFoodsToFoodService(response.getFoods());
+        return response;
     }
 
-    private MealRegisterResponse toResponse(String mealTime, Integer mealIndex, String memo, List<Map<String, Object>> nutritionList) {
+    // [4] 음식 정보 저장 요청
+    private void sendFoodsToFoodService(List<MealRegisterResponse.FoodNutritionDto> foods) {
+        List<FoodRegisterRequest> foodPayload = foods.stream().map(food -> {
+            FoodRegisterRequest req = new FoodRegisterRequest();
+            req.setFoodName(food.getName());
+            req.setAmount(food.getAmount());
+            req.setCalories(food.getCalories());
+            req.setCarbohydrates(food.getCarbs());
+            req.setNetCarbohydrates(food.getNetCarbs());
+            req.setDietaryFiber(food.getDietaryFiber());
+            req.setSugar(food.getSugar());
+            req.setProtein(food.getProtein());
+            req.setFat(food.getFat());
+            return req;
+        }).toList();
+
+        foodWebClient.post()
+                .uri("/api/v1/foods/register")
+                .bodyValue(foodPayload)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnError(err -> System.err.println("food-service 에러: " + err.getMessage()))
+                .block();
+    }
+
+    // [5] 응답 변환
+    private MealRegisterResponse toResponse(String mealTime, Integer mealIndex, String memo, Map<String, Map<String, Object>> nutritionMap) {
         MealRegisterResponse response = new MealRegisterResponse();
         response.setMealTime(mealTime);
         response.setMealIndex(mealIndex);
         response.setMemo(memo);
 
         List<MealRegisterResponse.FoodNutritionDto> foods = new ArrayList<>();
-        for (Map.Entry<String, Object> entry : nutritionList.get(0).entrySet()) {
-            Map<String, Object> nutrient = (Map<String, Object>) entry.getValue();
+        for (Map.Entry<String, Map<String, Object>> entry : nutritionMap.entrySet()) {
+            String name = entry.getKey();
+            Map<String, Object> data = entry.getValue();
 
             MealRegisterResponse.FoodNutritionDto dto = new MealRegisterResponse.FoodNutritionDto();
-            dto.setName(entry.getKey());
-            dto.setAmount(getFloat(nutrient.get("amount")));
-            dto.setCalories(getFloat(nutrient.get("calories")));
-            dto.setCarbohydrates(getFloat(nutrient.get("carbohydrates")));
-            dto.setNetCarbohydrates(getFloat(nutrient.get("netCarbohydrates")));
-            dto.setDietaryFiber(getFloat(nutrient.get("dietaryFiber")));
-            dto.setSugar(getFloat(nutrient.get("sugar")));
-            dto.setProtein(getFloat(nutrient.get("protein")));
-            dto.setFat(getFloat(nutrient.get("fat")));
+            dto.setName(name);
+            dto.setAmount(getFloat(data.get("amount")));
+            dto.setCalories(getFloat(data.get("calories")));
+            dto.setCarbs(getFloat(data.get("carbs")));
+            dto.setNetCarbs(getFloat(data.get("netCarbs")));
+            dto.setDietaryFiber(getFloat(data.get("dietaryFiber")));
+            dto.setSugar(getFloat(data.get("sugar")));
+            dto.setProtein(getFloat(data.get("protein")));
+            dto.setFat(getFloat(data.get("fat")));
 
             foods.add(dto);
         }
@@ -128,6 +174,8 @@ public class MealService {
         return response;
     }
 
+
+    // [6] Float 변환
     private Float getFloat(Object value) {
         if (value instanceof Number) return ((Number) value).floatValue();
         if (value instanceof String) return Float.parseFloat((String) value);

@@ -18,8 +18,8 @@ public class MealRegisterResponse {
         private String name;
         private Float amount;               // 섭취량(g)
         private Float calories;
-        private Float carbohydrates;
-        private Float netCarbohydrates;
+        private Float carbs;
+        private Float netCarbs;
         private Float dietaryFiber;
         private Float sugar;
         private Float protein;
