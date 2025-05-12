@@ -39,8 +39,34 @@ spring:
         uri: http://localhost:9999
         predicates:
         - Path=/test/**,/test
+      globalcors:
+        corsConfigurations:
+          '[/**]': # 모든 경로에 대해
+            allowedOriginPatterns: # 허용할 오리진(클라이언트)
+              - "*"
+            allowedMethods: # 허용할 HTTP 메서드
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: # 허용할 요청 헤더
+              - "*"
+            allowCredentials: true
 
 jwt:
   secret: FxzGmspcXyFo3KQBkJcT__cRdKOm4SR-zlW7RFAprBo=
 
 urlprefix: http://localhost
+
+springdoc:
+#  gateways:
+#    enabled: true
+  swagger-ui:
+    use-root-path: true
+    urls[0]:
+      name: 테스트
+      url: /v3/api-docs/test
+    urls[1]:
+      name: 인증 서비스
+      url: /v3/api-docs/api/v1/authuser
