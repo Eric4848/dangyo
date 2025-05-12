@@ -22,7 +22,7 @@ public class GatewayConfig {
 	public RouteLocator customRoutes(RouteLocatorBuilder builder) {
 		return builder.routes()
 			.route("login", r -> r
-				.path("/oauth2/**","/login/oauth2/**")
+				.path("/oauth2/**","/login/oauth2/**", "/v3/api-docs/api/v1/authuser/**", "**/swagger-ui/**", "/webjars/**")
 				.uri(prefix + ":8001")
 			)
 			.route("auth_user", r -> r
@@ -33,6 +33,10 @@ public class GatewayConfig {
 			.route("test", r -> r
 				.path("/test/**")
 				.filters(f -> f.filter(jwtFilter))
+			.uri(prefix + ":9999")
+			)
+			.route("test", r -> r
+				.path("/v3/api-docs/test/**")
 				.uri(prefix + ":9999")
 			)
 			.build();

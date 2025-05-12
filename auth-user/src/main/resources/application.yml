@@ -48,3 +48,17 @@ spring:
 
 jwt:
   secret: ${JWT_SECRET_KEY}
+
+springdoc:
+  api-docs:
+    version: openapi_3_1
+    enabled: true
+    path: /v3/api-docs/api/v1/authuser
+    # 게이트웨이 라우팅에서 prefix를 제거하지 않았다면 해당 설정을 추가
+  enable-spring-security: true
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+
+openapi:
+  service:
+    url: http://localhost:8000
