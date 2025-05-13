@@ -1,9 +1,7 @@
 server:
-  port: 8083
+  port: 8086
 
-openai:
-  api:
-    key:
+
 
 springdoc:
   api-docs:
@@ -14,5 +12,6 @@ springdoc:
 
 gms:
   openai:
-    base-url: https://gms.p.ssafy.io/gmsapi/api.openai.com/v1
-    api-key: S12P31S304-a4435cff-e146-4d4c-9c79-31bb0ddbbec4
+    base-url: ${OPENAI_BASE_URL}
+    api-key: ${OPENAI_API_KEY}
+

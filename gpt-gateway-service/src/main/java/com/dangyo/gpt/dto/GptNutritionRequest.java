@@ -7,22 +7,14 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-
-
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.util.List;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class GptNutritionRequestDto {
+public class GptNutritionRequest {
     private String model;
     private List<Message> messages;
 
-    public GptNutritionRequestDto(String joinedFoods) {
+    public GptNutritionRequest(String joinedFoods) {
         this.model = "gpt-4o";
         this.messages = List.of(
                 new Message("system", "You are a nutrition analysis assistant."),

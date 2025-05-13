@@ -7,11 +7,11 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 @Data
-public class GptImageRequestDto {
+public class GptImageRequest {
     private String model = "gpt-4o";
     private List<Message> messages;
 
-    public GptImageRequestDto(String base64Image) {
+    public GptImageRequest(String base64Image) {
         this.model = "gpt-4o";
         this.messages = List.of(
                 new Message("system", "You are a food analysis assistant."),
