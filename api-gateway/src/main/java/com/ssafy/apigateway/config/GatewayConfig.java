@@ -30,6 +30,15 @@ public class GatewayConfig {
 				.filters(f -> f.filter(jwtFilter))
 				.uri(prefix + ":8001")
 			)
+			.route("notification", r -> r
+				.path("/api/v1/notification/**")
+				// .filters(f -> f.filter(jwtFilter))
+				.uri(prefix + ":8009")
+			)
+			.route("notification-swagger", r -> r
+				.path("/v3/api-docs/api/v1/notification/**")
+				.uri(prefix + ":8009")
+			)
 			.route("test", r -> r
 				.path("/test/**")
 				.filters(f -> f.filter(jwtFilter))
