@@ -84,9 +84,11 @@ public class CGMService {
 	}
 
 	@Transactional
-	public String refreshAccessToken(int dexcomId) {
-		CGM cgm = cgmRepository.findByDexcomId(dexcomId)
+	public String refreshAccessToken(int userId) {
+		CGM cgm = cgmRepository.findByUserId(userId)
 			.orElseThrow(() -> new BusinessException(GlobalErrorCodes.DEXCOM_NOT_FOUND));
+
+		int dexcomId = cgm.getDexcomId();
 
 		if (cgm.getRefreshToken() == null) {
 			throw new BusinessException(GlobalErrorCodes.DEXCOM_NO_REFRESH_TOKEN);
@@ -121,12 +123,12 @@ public class CGMService {
 	}
 
 	@Transactional
-	public String updateDeviceInfo(int dexcomId) {
-		CGM cgm = cgmRepository.findByDexcomId(dexcomId)
+	public String updateDeviceInfo(int userId) {
+		CGM cgm = cgmRepository.findByUserId(userId)
 			.orElseThrow(() -> new BusinessException(GlobalErrorCodes.DEXCOM_NOT_FOUND));
 
 		if (cgm.getExpiresIn() == null || cgm.getExpiresIn().isBefore(LocalDateTime.now())) {
-			refreshAccessToken(dexcomId);
+			refreshAccessToken(userId);
 		}
 
 		String deviceBody = getDeviceInfo(cgm.getAccessToken());

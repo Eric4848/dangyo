@@ -119,8 +119,7 @@ services:
       CLIENT_SECRET: ${CLIENT_SECRET}
       REDIRECT_URI: ${REDIRECT_URI}
     depends_on:
-      dangyo-db-glucose:
-        condition: service_healthy
+      - dangyo-db-glucose
 
   dangyo-db-example:
     image: mysql:8.0

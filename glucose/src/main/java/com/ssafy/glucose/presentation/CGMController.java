@@ -38,7 +38,7 @@ public class CGMController {
 	private final GlucoseService glucoseService;
 	private final DexcomConfig dexcomConfig;
 
-	// ======================= [CGM] Dexcom 토큰 및 연결 설정 =======================
+	// ======================= Dexcom 토큰 및 연결 설정 =======================
 
 	@GetMapping("/auth")
 	public void authorize(HttpServletResponse response) throws IOException {
@@ -68,15 +68,15 @@ public class CGMController {
 
 	@PostMapping("/token/refresh")
 	public ResponseEntity<String> refreshToken(
-		@RequestParam int dexcomId) {
-		String result = cgmService.refreshAccessToken(dexcomId);
+		@RequestHeader("userId") int userId) {
+		String result = cgmService.refreshAccessToken(userId);
 		return ResponseEntity.ok(result);
 	}
 
 	@PutMapping("/device")
 	public ResponseEntity<String> updateDeviceInfo(
-		@RequestParam int dexcomId) {
-		String result = cgmService.updateDeviceInfo(dexcomId);
+		@RequestHeader("userId") int userId) {
+		String result = cgmService.updateDeviceInfo(userId);
 		return ResponseEntity.ok(result);
 	}
 
@@ -95,15 +95,15 @@ public class CGMController {
 		return ResponseEntity.ok(result);
 	}
 
-	// ======================= [GLUCOSE] 혈당 측정 관련 =======================
+	// ======================= 혈당 측정 관련 =======================
 
 	/**
 	 * 마지막 측정 이후 ~ 현재까지의 혈당 데이터를 저장 (중복 제외)
 	 */
 	@PostMapping("/glucose")
 	public ResponseEntity<String> saveEgvs(
-		@RequestParam int dexcomId) {
-		String result = glucoseService.saveEgvs(dexcomId);
+		@RequestHeader("userId") int userId) {
+		String result = glucoseService.saveEgvs(userId);
 		return ResponseEntity.ok(result);
 	}
 
@@ -112,10 +112,10 @@ public class CGMController {
 	 */
 	@PostMapping("/period")
 	public ResponseEntity<String> saveEgvsWithPeriod(
-		@RequestParam int dexcomId,
+		@RequestHeader("userId") int userId,
 		@RequestParam String startDate,
 		@RequestParam String endDate) {
-		String result = glucoseService.saveEgvsWithPeriod(dexcomId, startDate, endDate);
+		String result = glucoseService.saveEgvsWithPeriod(userId, startDate, endDate);
 		return ResponseEntity.ok(result);
 	}
 
