@@ -46,12 +46,14 @@ public class GlucoseService {
 	private final DateTimeFormatter isoFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
 	@Transactional
-	public String saveEgvs(int dexcomId) {
-		CGM cgm = cgmRepository.findByDexcomId(dexcomId)
+	public String saveEgvs(int userId) {
+		CGM cgm = cgmRepository.findByUserId(userId)
 			.orElseThrow(() -> {
-				log.error("saveEgvs: DexcomAuth 정보 없음 (dexcomId={})", dexcomId);
+				log.error("saveEgvs: DexcomAuth 정보 없음 (userId={})", userId);
 				return new BusinessException(GlobalErrorCodes.DEXCOM201_NO_AUTH);
 			});
+
+		int dexcomId = cgm.getDexcomId();
 
 		if (cgm.getExpiresIn() == null || cgm.getExpiresIn().isBefore(LocalDateTime.now())) {
 			log.info("accessToken 만료됨. 갱신 시도 (dexcomId={})", dexcomId);
@@ -134,12 +136,14 @@ public class GlucoseService {
 	}
 
 	@Transactional
-	public String saveEgvsWithPeriod(int dexcomId, String startDate, String endDate) {
-		CGM cgm = cgmRepository.findByDexcomId(dexcomId)
+	public String saveEgvsWithPeriod(int userId, String startDate, String endDate) {
+		CGM cgm = cgmRepository.findByUserId(userId)
 			.orElseThrow(() -> {
-				log.error("saveEgvsWithPeriod: DexcomAuth 정보 없음 (dexcomId={})", dexcomId);
+				log.error("saveEgvsWithPeriod: DexcomAuth 정보 없음 (userIdId={})", userId);
 				return new BusinessException(GlobalErrorCodes.DEXCOM201_NO_AUTH);
 			});
+
+		int dexcomId = cgm.getDexcomId();
 
 		if (cgm.getExpiresIn() == null || cgm.getExpiresIn().isBefore(LocalDateTime.now())) {
 			log.info("accessToken 만료됨. 갱신 시도 (dexcomId={})", dexcomId);
