@@ -17,11 +17,17 @@ services:
 
 
 jwt:
-  secret: dangyo-secret-key-which-is-long-and-secure
+  secret: ${JWT_SECRET_KEY}
 
 external:
   gpt:
-    api-key: ${GPT_API_KEY}
+    api-key: ${OPENAI_API_KEY}
   nutrition:
     api-key: ${NUTRITION_API_KEY}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 

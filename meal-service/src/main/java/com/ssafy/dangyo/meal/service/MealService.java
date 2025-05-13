@@ -3,6 +3,7 @@ package com.ssafy.dangyo.meal.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.dangyo.meal.dto.DailyReportRequest;
 import com.ssafy.dangyo.meal.dto.MealRegisterRequest;
 import com.ssafy.dangyo.meal.dto.MealResponse;
 import com.ssafy.dangyo.meal.dto.MealUpdateRequest;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -144,6 +146,37 @@ public class MealService {
                 .toList();
         dto.setBase64Images(base64Images);
 
+        return dto;
+    }
+
+    public DailyReportRequest getDailyReport(int userId, String date) {
+        List<Meal> meals = mealRepository.findAllByUserIdAndDate(userId, date);
+
+        float totalCarbs = 0f, totalProtein = 0f, totalFat = 0f, totalSugar = 0f;
+
+        for (Meal meal : meals) {
+            try {
+                List<Map<String, Object>> items = objectMapper.readValue(
+                        meal.getMealItems(), new TypeReference<>() {}
+                );
+
+                for (Map<String, Object> item : items) {
+                    totalCarbs += ((Number)item.getOrDefault("carbs", 0)).floatValue();
+                    totalProtein += ((Number)item.getOrDefault("protein", 0)).floatValue();
+                    totalFat += ((Number)item.getOrDefault("fat", 0)).floatValue();
+                    totalSugar += ((Number)item.getOrDefault("sugar", 0)).floatValue();
+                }
+            } catch (Exception e) {
+                throw new RuntimeException("식단 JSON 파싱 실패: " + e.getMessage());
+            }
+        }
+
+        DailyReportRequest dto = new DailyReportRequest();
+        dto.setCarbs(totalCarbs);
+        dto.setProtein(totalProtein);
+        dto.setFat(totalFat);
+        dto.setSugar(totalSugar);
+        dto.setDate(date);
         return dto;
     }
 
