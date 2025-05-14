@@ -1,6 +1,7 @@
 package com.ssafy.notification.service;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -11,6 +12,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.ssafy.notification.entity.Device;
+import com.ssafy.notification.entity.Notification;
 import com.ssafy.notification.repository.DeviceRepository;
 import com.ssafy.notification.repository.NotificationRepository;
 
@@ -41,6 +43,7 @@ public class NotificationService {
 		}
 	}
 
+	@Transactional
 	public Mono<Void> sendNotification(int userId, String title, String body) throws IOException {
 		// 1) 토큰 갱신
 		creds.refreshIfExpired();
@@ -49,7 +52,24 @@ public class NotificationService {
 		// 2) 사용자 디바이스 토큰 조회
 		List<Device> tokens = deviceRepository.findAllByUserId(userId);
 
-		// 3) 각 토큰에 HTTP v1 API 호출
+		// 3) 디바이스 토큰이 없으면 종료
+		if (tokens.isEmpty()) {
+			log.warn("No device tokens found for userId {}", userId);
+			return Mono.empty();
+		}
+
+		// 4) 알림 저장
+		System.out.println(LocalDateTime.now().toString().substring(0, 19));
+		notificationRepository.save(
+			Notification.builder()
+				.userId(userId)
+				.title(title)
+				.message(body)
+				.sentAt(LocalDateTime.now().toString().substring(0, 19))
+				.build()
+		);
+
+		// 5) 각 토큰에 HTTP v1 API 호출
 		return Flux.fromIterable(tokens)
 			.flatMap(dt ->
 				fcmClient.post()
@@ -77,5 +97,9 @@ public class NotificationService {
 					.then()
 			)
 			.then();
+	}
+
+	public List<Notification> getNotifications(int userId) {
+		return notificationRepository.findAllByUserIdOrderBySentAtDesc(userId);
 	}
 }
