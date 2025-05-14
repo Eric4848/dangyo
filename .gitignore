@@ -1,0 +1,12 @@
+mysql/
+*/mysql/
+*.ibd
+*.frm
+*.ib_logfile*
+*.cnf
+ibtmp*
+#innodb_*
+#ib_redo*
+#ib_*.dblwr
+binlog.*
+binlog.index
