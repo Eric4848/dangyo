@@ -1,100 +1,139 @@
-version: '3.8'
 services:
-
-  mysql-user:
+  dangyo-db-auth-user:
     image: mysql:8.0
-    container_name: mysql-user
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_user
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+    restart: always
     ports:
-      - "3301:3306"
+      - "${AUTH_USER_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${AUTH_USER_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/user:/var/lib/mysql
+      - ./db/auth-user:/docker-entrypoint-initdb.d
 
-  mysql-glucose:
+  dangyo-db-glucose:
     image: mysql:8.0
-    container_name: mysql-glucose
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_glucose
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+    restart: always
     ports:
-      - "3302:3306"
+      - "${GLUCOSE_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${GLUCOSE_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/glucose:/var/lib/mysql
+      - ./db/glucose:/docker-entrypoint-initdb.d
 
-  mysql-food:
+  dangyo-db-food:
     image: mysql:8.0
-    container_name: mysql-food
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_food
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+    restart: always
     ports:
-      - "3303:3306"
+      - "${FOOD_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${FOOD_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/food:/var/lib/mysql
+      - ./db/food:/docker-entrypoint-initdb.d
 
-  mysql-meal:
+  dangyo-db-meal:
     image: mysql:8.0
-    container_name: mysql-meal
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_meal
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+    restart: always
     ports:
-      - "3304:3306"
+      - "${MEAL_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${MEAL_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/meal:/var/lib/mysql
+      - ./db/meal:/docker-entrypoint-initdb.d
 
-  mysql-report:
+  dangyo-db-report:
     image: mysql:8.0
-    container_name: mysql-report
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_report
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+    restart: always
     ports:
-      - "3307:3306"
+      - "${REPORT_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${REPORT_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/report:/var/lib/mysql
+      - ./db/report:/docker-entrypoint-initdb.d
 
-  mysql-challenge:
+  dangyo-db-challenge:
     image: mysql:8.0
-    container_name: mysql-challenge
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_challenge
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+    restart: always
     ports:
-      - "3308:3306"
+      - "${CHALLENGE_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${CHALLENGE_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/challenge:/var/lib/mysql
+      - ./db/challenge:/docker-entrypoint-initdb.d
 
-  mysql-example:
-    image: mysql:8.0
-    container_name: mysql-example
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: dangyo_example
-      MYSQL_USER: dangyo
-      MYSQL_PASSWORD: 1234
+  glucose-service:
+    container_name: glucose
+    build:
+      context: ./glucose
+      dockerfile: Dockerfile
     ports:
-      - "3399:3306"
+      - "8082:8080"
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      GLUCOSE_MYSQL_DATABASE: ${GLUCOSE_MYSQL_DATABASE}
+      CLIENT_ID: ${CLIENT_ID}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      REDIRECT_URI: ${REDIRECT_URI}
+    depends_on:
+      - dangyo-db-glucose
+
+  dangyo-db-example:
+    image: mysql:8.0
+    restart: always
+    ports:
+      - "${EXAMPLE_MYSQL_PORT}:3306"
+    environment:
+      MYSQL_DATABASE: ${EXAMPLE_MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql/example:/var/lib/mysql
+      - ./db/example:/docker-entrypoint-initdb.d
