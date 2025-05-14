@@ -3,7 +3,7 @@ package com.ssafy.dangyo.bff.domain.meal.dto;
 import lombok.Data;
 
 @Data
-public class NutritionGoalResponse {
+public class MealGoalResponse {
 
     private Float calories;
     private Float carbohydrates;

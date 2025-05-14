@@ -1,9 +1,9 @@
-package com.ssafy.dangyo.report.service;
+package com.ssafy.dangyo.report.domain.food.service;
 
-import com.ssafy.dangyo.report.dto.DailyReportResponse;
-import com.ssafy.dangyo.report.dto.ReportRegisterRequest;
-import com.ssafy.dangyo.report.entity.Report;
-import com.ssafy.dangyo.report.repository.ReportRepository;
+import com.ssafy.dangyo.report.domain.food.dto.DailyReportResponse;
+import com.ssafy.dangyo.report.domain.food.dto.ReportRegisterRequest;
+import com.ssafy.dangyo.report.domain.food.entity.Report;
+import com.ssafy.dangyo.report.domain.food.repository.ReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

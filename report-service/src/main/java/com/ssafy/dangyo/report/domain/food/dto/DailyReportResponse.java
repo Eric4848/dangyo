@@ -1,4 +1,4 @@
-package com.ssafy.dangyo.report.dto;
+package com.ssafy.dangyo.report.domain.food.dto;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
