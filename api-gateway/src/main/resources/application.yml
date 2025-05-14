@@ -6,7 +6,7 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${BASE_URL}:8761/eureka
   instance:
     prefer-ip-address: true
 
@@ -24,21 +24,6 @@ spring:
     name: api-gateWay
   cloud:
     gateway:
-      routes:
-      - id: oauth2-flow
-        uri: http://localhost:8001
-        predicates:
-          - Path=/oauth2/**,/login/oauth2/**,/api/v1/oauth2/code/kakao
-
-      - id: auth-user
-        uri: http://localhost:8001
-        predicates:
-          - Path=/api/v1/authuser/**,/api/v1/authuser
-
-      - id: test
-        uri: http://localhost:9999
-        predicates:
-        - Path=/test/**,/test
       globalcors:
         corsConfigurations:
           '[/**]': # 모든 경로에 대해
@@ -57,7 +42,7 @@ spring:
 jwt:
   secret: FxzGmspcXyFo3KQBkJcT__cRdKOm4SR-zlW7RFAprBo=
 
-urlprefix: http://localhost
+baseurl: ${BASE_URL}
 
 springdoc:
 #  gateways:
@@ -70,3 +55,6 @@ springdoc:
     urls[1]:
       name: 인증 서비스
       url: /v3/api-docs/api/v1/authuser
+    urls[2]:
+      name: 알림 서비스
+      url: /v3/api-docs/api/v1/notification

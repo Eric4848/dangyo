@@ -1,10 +1,8 @@
 package com.dangyo.gpt.controller;
 
-import com.dangyo.gpt.dto.GptNutritionRequestDto;
-import com.dangyo.gpt.dto.GptResponseDto;
+import com.dangyo.gpt.dto.GptDailyReportRequest;
+import com.dangyo.gpt.dto.GptNutritionRequest;
 import com.dangyo.gpt.service.GptService;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -53,8 +51,13 @@ public class GptController {
                 .map(f -> "- " + f.get("name") + " " + f.get("amount") + "g")
                 .collect(Collectors.joining("\n"));
 
-        Map<String, Map<String, Object>> resultMap = gptService.analyzeNutrition(new GptNutritionRequestDto(prompt));
+        Map<String, Map<String, Object>> resultMap = gptService.analyzeNutrition(new GptNutritionRequest(prompt));
         return ResponseEntity.ok(resultMap);
+    }
+
+    @PostMapping("/daily")
+    public String getDailyFeedback(@RequestBody GptDailyReportRequest request) {
+        return gptService.generateDailyFeedback(request);
     }
 }
 

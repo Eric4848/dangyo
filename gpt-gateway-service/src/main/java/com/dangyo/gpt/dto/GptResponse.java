@@ -6,7 +6,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class GptResponseDto {
+public class GptResponse {
     private List<Choice> choices;
 
     @Data
