@@ -15,14 +15,6 @@ CREATE TABLE `user` (
 	`social_info`	VARCHAR(100)	NULL	COMMENT 'SNS 계정 정보(토큰 등)'
 );
 
-CREATE TABLE `notification` (
-	`notification_id`	INT	NOT NULL AUTO_INCREMENT PRIMARY KEY,
-	`user_id`	INT	NOT NULL,
-	`message`	VARCHAR(1000)	NULL,
-	`scheduled_time`	VARCHAR(19)	NOT NULL,
-	`is_sent`	BOOLEAN	NULL
-);
-
 CREATE TABLE `auth_social` (
 	`auth_social_id`	INT	NOT NULL AUTO_INCREMENT PRIMARY KEY,
 	`user_id`	INT	NOT NULL,
