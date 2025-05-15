@@ -4,10 +4,10 @@ import lombok.Data;
 
 @Data
 public class MealGoalRequest {
-
-    private Float calories;           // 총 섭취 칼로리 목표
-    private Float carbs;      // 총 탄수화물
-    private Float sugar;              // 당
-    private Float protein;            // 단백질
-    private Float fat;                // 지방
+    private String createdAt;         // yyyy-MM-dd HH:mm
+    private Float goalCalories;
+    private Float goalCarbs;
+    private Float goalProtein;
+    private Float goalFat;
+    private Float goalSugar;
 }
