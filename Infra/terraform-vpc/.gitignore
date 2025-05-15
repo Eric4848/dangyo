@@ -1,0 +1,25 @@
+# 🔐 민감 정보 및 인증 키
+*.pem
+
+# 🛠️ Terraform 상태 파일 및 변수 파일
+*.tfstate
+*.tfstate.backup
+*.tfvars
+
+# 🌐 Terraform provider 및 캐시 디렉토리
+.terraform/
+
+# 🔒 Terraform lock 파일 (선택적으로 유지 가능)
+.terraform.lock.hcl
+
+# 📂 VSCode 설정 파일
+.vscode/
+
+# ✅ 명시적 제외 하위 경로
+terraform.tfstate
+terraform.tfstate.backup
+terraform.tfvars
+
+/terraform-eks/terraform.tfstate
+/terraform-eks/terraform.tfstate.backup
+/terraform-eks/terraform.tfvars
