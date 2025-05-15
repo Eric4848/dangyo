@@ -147,8 +147,10 @@ public class CGMController {
 	 */
 	@GetMapping("/spike/{dexcomId}")
 	public ResponseEntity<List<GlucoseDto>> getSpikeEgvs(
-		@PathVariable int dexcomId) {
-		List<GlucoseDto> result = glucoseService.getSpikeEgvs(dexcomId);
+		@PathVariable int dexcomId,
+		@RequestParam String startDate,
+		@RequestParam String endDate) {
+		List<GlucoseDto> result = glucoseService.getSpikeEgvs(dexcomId, startDate, endDate);
 		return ResponseEntity.ok(result);
 	}
 
