@@ -1,8 +1,8 @@
-package com.ssafy.dangyo.report.controller;
+package com.ssafy.dangyo.report.domain.food.controller;
 
-import com.ssafy.dangyo.report.dto.DailyReportResponse;
-import com.ssafy.dangyo.report.dto.ReportRegisterRequest;
-import com.ssafy.dangyo.report.service.ReportService;
+import com.ssafy.dangyo.report.domain.food.dto.DailyReportResponse;
+import com.ssafy.dangyo.report.domain.food.dto.ReportRegisterRequest;
+import com.ssafy.dangyo.report.domain.food.service.ReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

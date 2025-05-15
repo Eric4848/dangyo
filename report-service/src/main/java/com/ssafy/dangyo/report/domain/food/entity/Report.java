@@ -1,4 +1,4 @@
-package com.ssafy.dangyo.report.entity;
+package com.ssafy.dangyo.report.domain.food.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
