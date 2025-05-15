@@ -12,7 +12,7 @@ import java.time.Period;
 @RequiredArgsConstructor
 public class DailyReportService {
 
-    private final WebClient userWebClient;
+    private final WebClient authUserWebClient;
     private final WebClient mealWebClient;
     private final WebClient gptWebClient;
     private final WebClient reportWebClient;
@@ -23,7 +23,7 @@ public class DailyReportService {
 
     public DailyReportResponse generateReport(int userId, String date) {
         // 1. 사용자 정보 조회 (성별 + 생년 → 나이)
-        UserInfoResponse userInfo = userWebClient.get()
+        UserInfoResponse userInfo = authUserWebClient.get()
                 .uri("/users/" + userId)
                 .retrieve()
                 .bodyToMono(UserInfoResponse.class)

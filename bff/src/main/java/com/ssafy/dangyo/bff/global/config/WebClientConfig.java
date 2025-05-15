@@ -33,7 +33,7 @@ public class WebClientConfig {
     private String challengeUrl;
 
     @Bean
-    public WebClient userWebClient(WebClient.Builder builder) {
+    public WebClient authUserWebClient(WebClient.Builder builder) {
         return builder.baseUrl(userUrl).build();
     }
 

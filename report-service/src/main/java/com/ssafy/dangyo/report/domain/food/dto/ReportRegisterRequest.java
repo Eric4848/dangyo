@@ -1,4 +1,4 @@
-package com.ssafy.dangyo.report.dto;
+package com.ssafy.dangyo.report.domain.food.dto;
 
 import lombok.Data;
 
