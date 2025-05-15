@@ -15,10 +15,9 @@ public class UserService {
     @Value("${external.service.authuser.userinfo-endpoint:/users/goals}")
     private String userInfoEndpoint;
 
-    public UserInfoResponse getUserInfo(String token) {
+    public UserInfoResponse getUserInfo(Integer userId) {
         return authUserWebClient.get()
-                .uri(userInfoEndpoint)
-                .header("Authorization", token)
+                .uri("/users/{userId}", userId)
                 .retrieve()
                 .bodyToMono(UserInfoResponse.class)
                 .block();

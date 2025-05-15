@@ -16,7 +16,7 @@ public class MealGoalService {
 
     private final WebClient mealWebClient;
 
-    public MealGoalResponse setMealGoal(String token, Integer userId, UserInfoResponse userInfo, MealGoalRequest request) {
+    public MealGoalResponse setMealGoal(Integer userId, UserInfoResponse userInfo, MealGoalRequest request) {
         float stdWeight = UserGoalUtil.calculateStandardWeight(userInfo.getHeight(), userInfo.getGender());
         float goalCalories = Optional.ofNullable(request.getGoalCalories()).orElse(stdWeight * 30);
         float carbs   = Optional.ofNullable(request.getGoalCarbs()).orElse((goalCalories * 0.5f) / 4f);
@@ -34,13 +34,10 @@ public class MealGoalService {
 
         return mealWebClient.post()
                 .uri("/meal-goal/set")
-                .header("Authorization", token)
-                .header("X-USER-ID", String.valueOf(userId))
+                .header("X-User-Id", String.valueOf(userId))
                 .bodyValue(completed)
                 .retrieve()
                 .bodyToMono(MealGoalResponse.class)
                 .block();
     }
-
-
 }
