@@ -29,8 +29,8 @@ public class Notification {
 	@Column(name = "title")
 	private String title;
 
-	@Column(name = "content")
-	private String content;
+	@Column(name = "message")
+	private String message;
 
 	@Column(name = "sent_at")
 	private String sentAt;

@@ -13,6 +13,11 @@ public class FirebaseConfig {
 
 	@Bean
 	public FirebaseApp firebaseApp() throws IOException {
+		var apps = FirebaseApp.getApps();
+		if (!apps.isEmpty()) {
+			return FirebaseApp.getInstance();
+		}
+
 		var serviceAccount = new ClassPathResource("dangyo.json").getInputStream();
 		var options = FirebaseOptions.builder()
 			.setCredentials(GoogleCredentials.fromStream(serviceAccount))

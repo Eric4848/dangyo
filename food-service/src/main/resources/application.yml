@@ -31,3 +31,12 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: method
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${BASE_URL}:8761/eureka
+  instance:
+    prefer-ip-address: true

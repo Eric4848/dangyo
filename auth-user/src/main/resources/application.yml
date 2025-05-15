@@ -33,7 +33,7 @@ spring:
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
   jwt:
-    secret: wOEt1aZrRlerYd6UZppjZ0XP8VnZ5rTjYbXc1QmN7Og=  # Base64 ???? 32??? ?? ?
+    secret: ${JWT_SECRET_KEY}  # Base64 ???? 32??? ?? ?
     #  access_expiration_time: 7200000               # 2?? (1000*60*60*2)
     access_expiration_time: 43200000               # 12?? (1000*60*60*12)
     refresh_expiration_time: 2592000000
@@ -45,9 +45,6 @@ spring:
       maximum-pool-size: 10
       connection-timeout: 30000
       initialization-fail-timeout: -1
-
-jwt:
-  secret: ${JWT_SECRET_KEY}
 
 springdoc:
   api-docs:

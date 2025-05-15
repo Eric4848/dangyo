@@ -1,14 +1,17 @@
 package com.ssafy.notification.controller;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ssafy.notification.entity.Notification;
 import com.ssafy.notification.service.NotificationService;
 
 import lombok.Data;
@@ -37,6 +40,12 @@ public class NotificationController {
 	public Mono<ResponseEntity<Void>> send(@RequestBody SendNotificationReq req) throws IOException {
 		return svc.sendNotification(req.getUserId(), req.getTitle(), req.getBody())
 			.thenReturn(ResponseEntity.ok().build());
+	}
+
+	@GetMapping("/lists")
+	public ResponseEntity<List<Notification>> getNotifications(@RequestBody int userId) {
+		List<Notification> notifications = svc.getNotifications(userId);
+		return ResponseEntity.ok(notifications);
 	}
 
 	@Data

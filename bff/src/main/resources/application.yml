@@ -6,14 +6,16 @@ spring:
     name: bff
 
 services:
-  user: http://localhost:8081
-  glucose: http://localhost:8082
-  food: http://localhost:8083
-  meal: http://localhost:8084
-  nutrition: http://localhost:8085
-  gpt: http://localhost:8086
-  report: http://localhost:8087
-  challenge: http://localhost:8088
+  user: ${BASE_URL}:8081/api/v1/authuser
+  glucose: ${BASE_URL}:8082
+  food: ${BASE_URL}:8083
+  meal: ${BASE_URL}:8084
+  nutrition: ${BASE_URL}:8085
+  gpt: ${BASE_URL}:8086
+  report: ${BASE_URL}:8087
+  challenge: ${BASE_URL}:8088
+  notification: ${BASE_URL}:8089
+  test: ${BASE_URL}:9999/test
 
 
 jwt:
@@ -31,3 +33,11 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${BASE_URL}:8761/eureka
+  instance:
+    prefer-ip-address: true
