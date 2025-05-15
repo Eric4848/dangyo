@@ -22,22 +22,22 @@ public class GatewayConfig {
 	public RouteLocator customRoutes(RouteLocatorBuilder builder) {
 		return builder.routes()
 			.route("login", r -> r
-				.path("/oauth2/**","/login/oauth2/**", "/v3/api-docs/api/v1/authuser/**", "**/swagger-ui/**", "/webjars/**")
-				.uri(baseurl + ":8001")
+				.path("/api/v1/oauth2/code/**", "/oauth2/**","/login/oauth2/**", "/v3/api-docs/api/v1/authuser/**", "**/swagger-ui/**", "/webjars/**")
+				.uri(baseurl + ":8081")
 			)
 			.route("auth_user", r -> r
 				.path("/api/v1/authuser/**")
 				.filters(f -> f.filter(jwtFilter))
-				.uri(baseurl + ":8001")
+				.uri(baseurl + ":8081")
 			)
-			.route("notification", r -> r
-				.path("/api/v1/notification/**")
-				// .filters(f -> f.filter(jwtFilter))
-				.uri(baseurl + ":8009")
+			.route("mobile_bff", r -> r
+				.path("api/v1/foods/**", "/api/v1/meals/**", "/api/v1/reports/**", "api/v1/glucose/**", "api/v1/challenge/**", "/api/v1/notification/**", "/api/v1/bfftest/**")
+				.filters(f -> f.filter(jwtFilter))
+				.uri(baseurl + ":8080")
 			)
 			.route("notification-swagger", r -> r
 				.path("/v3/api-docs/api/v1/notification/**")
-				.uri(baseurl + ":8009")
+				.uri(baseurl + ":8080")
 			)
 			.route("test", r -> r
 				.path("/test/**")

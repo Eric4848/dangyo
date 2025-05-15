@@ -32,8 +32,11 @@ public class WebClientConfig {
     @Value("${services.challenge}")
     private String challengeUrl;
 
+    @Value("${services.test}")
+    private String testUrl;
+
     @Bean
-    public WebClient userWebClient(WebClient.Builder builder) {
+    public WebClient authUserWebClient(WebClient.Builder builder) {
         return builder.baseUrl(userUrl).build();
     }
 
@@ -71,4 +74,10 @@ public class WebClientConfig {
     public WebClient challengeWebClient(WebClient.Builder builder) {
         return builder.baseUrl(challengeUrl).build();
     }
+
+    @Bean
+    public WebClient testWebClient(WebClient.Builder builder) {
+        return builder.baseUrl(testUrl).build();
+    }
+
 }
