@@ -40,7 +40,7 @@ spring:
             allowCredentials: true
 
 jwt:
-  secret: FxzGmspcXyFo3KQBkJcT__cRdKOm4SR-zlW7RFAprBo=
+  secret: ${JWT_SECRET_KEY}
 
 baseurl: ${BASE_URL}
 

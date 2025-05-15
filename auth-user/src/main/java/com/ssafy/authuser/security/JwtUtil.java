@@ -14,7 +14,7 @@ import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtUtil {
-	@Value("${jwt.secret}")
+	@Value("${spring.jwt.secret}")
 	private String secret;
 
 	// 토큰 생성: socialAccount를 subject, socialType/isProfileComplete는 claim으로
